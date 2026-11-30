@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Air Piano | Play Beyond Touch</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <div class="background-glow glow-one"></div>
+    <div class="background-glow glow-two"></div>
+
+    <header class="navbar">
+
+        <div class="logo">
+            <span class="logo-icon">✦</span>
+            <span>air<span class="logo-highlight">piano</span></span>
+        </div>
+
+        <div class="status">
+            <span class="status-dot"></span>
+            SYSTEM READY
+        </div>
+
+    </header>
+
+
+    <main class="main-container">
+
+        <section class="hero">
+
+            <div class="hero-tag">
+                <span>✧</span>
+                TOUCHLESS MUSIC EXPERIENCE
+            </div>
+
+            <h1>
+                Play beyond<br>
+                <span class="gradient-text">touch.</span>
+            </h1>
+
+            <p class="hero-description">
+                Your hands are the instrument.
+                Let the music flow through the air.
+            </p>
+
+        </section>
+
+
+        <section class="studio-card">
+
+            <div class="studio-header">
+
+                <div>
+                    <p class="section-label">YOUR VIRTUAL INSTRUMENT</p>
+                    <h2>Air Piano Studio</h2>
+                </div>
+
+                <div class="live-badge">
+                    <span class="live-dot"></span>
+                    LIVE
+                </div>
+
+            </div>
+
+
+            <div class="visualizer">
+
+                <div class="note-display">
+
+                    <span class="note-caption">CURRENT NOTE</span>
+
+                    <div class="note-value" id="currentNote">
+                        --
+                    </div>
+
+                    <div class="note-frequency" id="frequency">
+                        Waiting for input
+                    </div>
+
+                </div>
+
+
+                <div class="sound-bars" id="soundBars">
+
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+
+                </div>
+
+            </div>
+
+
+            <div class="keyboard-section">
+
+                <div class="keyboard-heading">
+
+                    <span>PIANO KEYS</span>
+
+                    <span class="keyboard-hint">
+                        Click or tap to play
+                    </span>
+
+                </div>
+
+
+                <div class="keyboard" id="keyboard">
+
+                    <button class="piano-key" data-note="C" data-frequency="261.63">
+                        <span class="key-note">C</span>
+                        <span class="key-number">01</span>
+                    </button>
+
+                    <button class="piano-key" data-note="D" data-frequency="293.66">
+                        <span class="key-note">D</span>
+                        <span class="key-number">02</span>
+                    </button>
+
+                    <button class="piano-key" data-note="E" data-frequency="329.63">
+                        <span class="key-note">E</span>
+                        <span class="key-number">03</span>
+                    </button>
+
+                    <button class="piano-key" data-note="F" data-frequency="349.23">
+                        <span class="key-note">F</span>
+                        <span class="key-number">04</span>
+                    </button>
+
+                    <button class="piano-key" data-note="G" data-frequency="392.00">
+                        <span class="key-note">G</span>
+                        <span class="key-number">05</span>
+                    </button>
+
+                    <button class="piano-key" data-note="A" data-frequency="440.00">
+                        <span class="key-note">A</span>
+                        <span class="key-number">06</span>
+                    </button>
+
+                    <button class="piano-key" data-note="B" data-frequency="493.88">
+                        <span class="key-note">B</span>
+                        <span class="key-number">07</span>
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div class="studio-footer">
+
+                <div class="footer-info">
+                    <span class="footer-icon">✦</span>
+                    <span id="message">
+                        Your musical journey starts here
+                    </span>
+                </div>
+
+                <button class="reset-button" id="resetButton">
+                    RESET ↻
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <section class="feature-cards">
+
+            <div class="feature-card">
+
+                <div class="feature-icon purple-icon">
+                    ✧
+                </div>
+
+                <h3>Touchless Play</h3>
+
+                <p>
+                    Explore a new way to interact with music.
+                </p>
+
+            </div>
+
+
+            <div class="feature-card">
+
+                <div class="feature-icon cyan-icon">
+                    ◉
+                </div>
+
+                <h3>Real-time Detection</h3>
+
+                <p>
+                    Identify piano keys through coordinates.
+                </p>
+
+            </div>
+
+
+            <div class="feature-card">
+
+                <div class="feature-icon pink-icon">
+                    ♫
+                </div>
+
+                <h3>Instant Sound</h3>
+
+                <p>
+                    Every note comes alive with a tap.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <footer class="page-footer">
+            DESIGNED FOR THE FUTURE OF MUSIC
+            <span>✦</span>
+        </footer>
+
+    </main>
+
+
+    <script src="/static/script.js"></script>
+
+</body>
+
+</html>
