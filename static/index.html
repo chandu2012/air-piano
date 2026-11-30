@@ -51,6 +51,77 @@
 
         </section>
 
+        <section class="camera-card">
+
+    <div class="camera-header">
+
+        <div>
+            <p class="section-label">VISION SYSTEM</p>
+            <h2>Motion Studio</h2>
+        </div>
+
+        <div class="camera-status" id="cameraStatus">
+            <span class="camera-status-dot"></span>
+            CAMERA OFF
+        </div>
+
+    </div>
+
+
+    <div class="camera-preview">
+
+        <video
+            id="cameraVideo"
+            autoplay
+            playsinline
+            muted>
+        </video>
+        <canvas id="handCanvas"></canvas>
+
+        <div class="camera-overlay">
+
+            <div class="camera-corner top-left"></div>
+            <div class="camera-corner top-right"></div>
+            <div class="camera-corner bottom-left"></div>
+            <div class="camera-corner bottom-right"></div>
+
+            <div class="camera-message" id="cameraMessage">
+                <div class="camera-symbol">◉</div>
+
+                <h3>Your motion stage</h3>
+
+                <p>
+                    Start your camera to enter the touchless experience.
+                </p>
+            </div>
+            <div class="tracking-hud" id="trackingHud">
+                HAND TRACKING: WAITING
+            </div>
+            
+        </div>
+
+    </div>
+
+
+    <div class="camera-controls">
+
+        <button class="camera-button" id="startCamera">
+            <span>◉</span>
+            Start Camera
+        </button>
+
+        <button class="camera-button secondary" id="stopCamera">
+            Stop Camera
+        </button>
+
+    </div>
+
+
+    <p class="camera-note">
+        Your camera feed stays in your browser.
+    </p>
+
+</section>
 
         <section class="studio-card">
 
@@ -239,7 +310,7 @@
     </main>
 
 
-    <script src="/static/script.js"></script>
+    <script type="module" src="/static/script.js"></script>
 
 </body>
 
