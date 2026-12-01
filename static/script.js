@@ -21,6 +21,9 @@ const message = document.querySelector("#message");
 const cameraVideo = document.querySelector("#cameraVideo");
 const startCameraButton = document.querySelector("#startCamera");
 const stopCameraButton = document.querySelector("#stopCamera");
+const pauseMusicButton = document.querySelector("#pauseMusic");
+
+let musicPaused = false;
 
 const cameraStatus = document.querySelector("#cameraStatus");
 const cameraMessage = document.querySelector("#cameraMessage");
@@ -168,42 +171,97 @@ function highlightPianoKey(selectedKey) {
 
 
 // ======================================================
-// 7. FIND PIANO KEY FROM FINGERTIP X POSITION
+// 7. FIND PIANO KEY FROM FINGERTIP POSITION
 // ======================================================
 
-function getPianoKeyFromX(normalizedX) {
+function getPianoKeyFromPosition(normalizedX, normalizedY) {
 
-    if (!keyboard || pianoKeys.length === 0) {
+    if (!keyboard || pianoKeys.length === 0 || !cameraVideo) {
         return null;
     }
+
+    const preview = cameraVideo.parentElement;
+    const previewRect = preview.getBoundingClientRect();
+
+    const videoWidth = cameraVideo.videoWidth;
+    const videoHeight = cameraVideo.videoHeight;
+
+    if (
+        !videoWidth ||
+        !videoHeight ||
+        !previewRect.width ||
+        !previewRect.height
+    ) {
+        return null;
+    }
+
+    // Match the video element's object-fit: cover positioning.
+    const scale = Math.max(
+        previewRect.width / videoWidth,
+        previewRect.height / videoHeight
+    );
+
+    const renderedWidth = videoWidth * scale;
+    const renderedHeight = videoHeight * scale;
+
+    const offsetX = (previewRect.width - renderedWidth) / 2;
+    const offsetY = (previewRect.height - renderedHeight) / 2;
+
+    const pointX =
+        previewRect.left +
+        offsetX +
+        normalizedX * renderedWidth;
+
+    const pointY =
+        previewRect.top +
+        offsetY +
+        normalizedY * renderedHeight;
 
     const keyboardRect = keyboard.getBoundingClientRect();
 
-    const keyboardWidth = keyboardRect.width;
-
-    if (keyboardWidth <= 0) {
+    // Finger must be within the keyboard's actual area.
+    if (
+        pointX < keyboardRect.left ||
+        pointX > keyboardRect.right ||
+        pointY < keyboardRect.top ||
+        pointY > keyboardRect.bottom
+    ) {
         return null;
     }
 
-    // Convert normalized camera position to keyboard position
-    const positionX = normalizedX * keyboardWidth;
+    // Black keys overlap white keys, so test them first.
+    const blackKeys = pianoKeys.filter(key =>
+        key.classList.contains("black-key")
+    );
 
-    // Ignore positions outside the keyboard
-    if (positionX < 0 || positionX > keyboardWidth) {
-        return null;
-    }
+    for (const key of blackKeys) {
 
-    for (const key of pianoKeys) {
-
-        const keyRect = key.getBoundingClientRect();
-
-        const keyStart = keyRect.left - keyboardRect.left;
-
-        const keyEnd = keyRect.right - keyboardRect.left;
+        const rect = key.getBoundingClientRect();
 
         if (
-            positionX >= keyStart &&
-            positionX < keyEnd
+            pointX >= rect.left &&
+            pointX <= rect.right &&
+            pointY >= rect.top &&
+            pointY <= rect.bottom
+        ) {
+            return key;
+        }
+    }
+
+    // Then test the white keys.
+    for (const key of pianoKeys) {
+
+        if (key.classList.contains("black-key")) {
+            continue;
+        }
+
+        const rect = key.getBoundingClientRect();
+
+        if (
+            pointX >= rect.left &&
+            pointX <= rect.right &&
+            pointY >= rect.top &&
+            pointY <= rect.bottom
         ) {
             return key;
         }
@@ -211,8 +269,6 @@ function getPianoKeyFromX(normalizedX) {
 
     return null;
 }
-
-
 // ======================================================
 // 8. PLAY DETECTED KEY
 // ======================================================
@@ -220,6 +276,10 @@ function getPianoKeyFromX(normalizedX) {
 let lastDetectedKey = null;
 
 function playDetectedKey(key) {
+
+    if (musicPaused) {
+        key = null;
+    }
 
     if (!key) {
 
@@ -232,7 +292,8 @@ function playDetectedKey(key) {
             lastDetectedKey = null;
 
             if (message) {
-                message.textContent = "Move your finger over a piano key";
+                message.textContent =
+                    "Move your finger over a piano key";
             }
         }
 
@@ -281,6 +342,10 @@ pianoKeys.forEach(key => {
     key.addEventListener("pointerdown", async event => {
 
         event.preventDefault();
+
+        if (musicPaused) {
+            return;
+        }
 
         const frequency = Number(key.dataset.frequency);
 
@@ -361,6 +426,78 @@ if (resetButton) {
     });
 }
 
+// ======================================================
+// FINGER AUDIO VOICES
+// ======================================================
+
+const fingerVoices = new Map();
+
+async function playFingerTone(fingerName, frequency) {
+
+    await initializeAudio();
+
+    let voice = fingerVoices.get(fingerName);
+
+    // Create a voice for this finger
+    if (!voice) {
+
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+
+        oscillator.type = "sine";
+        oscillator.frequency.value = frequency;
+
+        gain.gain.value = 0;
+
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+
+        oscillator.start();
+
+        voice = {
+            oscillator: oscillator,
+            gain: gain
+        };
+
+        fingerVoices.set(fingerName, voice);
+    }
+
+    const now = audioContext.currentTime;
+
+    voice.oscillator.frequency.setTargetAtTime(
+        frequency,
+        now,
+        0.03
+    );
+
+    voice.gain.gain.setTargetAtTime(
+        0.12,
+        now,
+        0.03
+    );
+}
+
+
+function stopFingerTone(fingerName) {
+
+    const voice = fingerVoices.get(fingerName);
+
+    if (!voice || !audioContext) {
+        return;
+    }
+
+    const now = audioContext.currentTime;
+
+    voice.gain.gain.setTargetAtTime(
+        0,
+        now,
+        0.04
+    );
+
+    voice.oscillator.stop(now + 0.2);
+
+    fingerVoices.delete(fingerName);
+}
 
 // ======================================================
 // 11. MEDIAPIPE VARIABLES
@@ -400,8 +537,6 @@ const SMOOTHING_FACTOR = 0.25;
 
 // Key switching tolerance
 const KEY_HYSTERESIS = 0.025;
-
-
 // ======================================================
 // 13. INITIALIZE MEDIAPIPE
 // ======================================================
@@ -564,50 +699,24 @@ function smoothPosition(x, y) {
     };
 }
 
-
 // ======================================================
 // 16. STABLE KEY DETECTION
 // ======================================================
 
-function getStableKey(detectedKey, normalizedX) {
+function getStableKey(detectedKey) {
 
-    // Keep the current key while the finger is close
-    // to its boundary. This prevents rapid switching.
-
-    if (stableKey && detectedKey !== stableKey) {
-
-        const keyboardRect = keyboard.getBoundingClientRect();
-
-        const stableRect = stableKey.getBoundingClientRect();
-
-        const stableStart =
-            (stableRect.left - keyboardRect.left) /
-            keyboardRect.width;
-
-        const stableEnd =
-            (stableRect.right - keyboardRect.left) /
-            keyboardRect.width;
-
-        const insideWithTolerance =
-            normalizedX >= stableStart - KEY_HYSTERESIS &&
-            normalizedX <= stableEnd + KEY_HYSTERESIS;
-
-        if (insideWithTolerance) {
-            return stableKey;
-        }
-    }
-
-    // No key detected
+    // Leaving the keyboard immediately releases the note.
     if (!detectedKey) {
+
+        stableKey = null;
 
         candidateKey = null;
 
         candidateFrames = 0;
 
-        return stableKey;
+        return null;
     }
 
-    // Same candidate key
     if (detectedKey === candidateKey) {
 
         candidateFrames++;
@@ -619,7 +728,6 @@ function getStableKey(detectedKey, normalizedX) {
         candidateFrames = 1;
     }
 
-    // Wait until the new key is stable
     if (candidateFrames >= REQUIRED_STABLE_FRAMES) {
 
         stableKey = detectedKey;
@@ -632,9 +740,87 @@ function getStableKey(detectedKey, normalizedX) {
     return stableKey;
 }
 
+// ======================================================
+// FINGER FOLD DETECTION
+// ======================================================
+
+function distanceBetween(point1, point2) {
+    return Math.hypot(
+        point1.x - point2.x,
+        point1.y - point2.y
+    );
+}
+
+function isFingerFolded(landmarks, finger) {
+
+    // Thumb
+    if (finger.name === "Thumb") {
+
+        const tip = landmarks[4];
+        const joint = landmarks[3];
+        const palm = landmarks[5];
+
+        return (
+            distanceBetween(tip, palm) <
+            distanceBetween(joint, palm)
+        );
+    }
+
+    // Index, middle, ring and pinky
+    const tip = landmarks[finger.tip];
+    const pip = landmarks[finger.pip];
+    const base = landmarks[finger.base];
+
+    const tipDistance = distanceBetween(tip, base);
+    const pipDistance = distanceBetween(pip, base);
+
+    return tipDistance < pipDistance * 1.15;
+}
+// Find a piano key using the fingertip's camera position
+function getPianoKeyFromCameraX(normalizedX) {
+
+    if (!keyboard || !cameraVideo) {
+        return null;
+    }
+
+    const videoRect = cameraVideo.getBoundingClientRect();
+    const keyboardRect = keyboard.getBoundingClientRect();
+
+    // Convert camera position to screen position
+    const fingerX =
+        videoRect.left + normalizedX * videoRect.width;
+
+    // Ignore fingers outside the keyboard
+    if (
+        fingerX < keyboardRect.left ||
+        fingerX > keyboardRect.right
+    ) {
+        return null;
+    }
+
+    // Check black keys first because they overlap white keys
+    const orderedKeys = [...pianoKeys].sort((a, b) => {
+        return Number(b.classList.contains("black-key")) -
+               Number(a.classList.contains("black-key"));
+    });
+
+    for (const key of orderedKeys) {
+
+        const keyRect = key.getBoundingClientRect();
+
+        if (
+            fingerX >= keyRect.left &&
+            fingerX < keyRect.right
+        ) {
+            return key;
+        }
+    }
+
+    return null;
+}
 
 // ======================================================
-// 17. TRACK HAND
+// 17. TRACK ALL FIVE FINGERS
 // ======================================================
 
 function trackHand() {
@@ -660,53 +846,127 @@ function trackHand() {
             results.landmarks.length > 0
         ) {
 
+            // Track only the first hand
             const landmarks = results.landmarks[0];
 
-            // Index fingertip is landmark 8
-            const fingertip = landmarks[8];
+            // Five fingers
+            const fingers = [
+                {
+                    name: "Thumb",
+                    tip: 4,
+                    pip: 3,
+                    base: 2
+                },
+                {
+                    name: "Index",
+                    tip: 8,
+                    pip: 6,
+                    base: 5
+                },
+                {
+                    name: "Middle",
+                    tip: 12,
+                    pip: 10,
+                    base: 9
+                },
+                {
+                    name: "Ring",
+                    tip: 16,
+                    pip: 14,
+                    base: 13
+                },
+                {
+                    name: "Pinky",
+                    tip: 20,
+                    pip: 18,
+                    base: 17
+                }
+            ];
 
-            // Mirror correction
-            const rawX = 1 - fingertip.x;
+            const foldedFingers = [];
 
-            const rawY = fingertip.y;
+            const activeKeys = [];
 
-            // Smooth position
-            const position = smoothPosition(
-                rawX,
-                rawY
-            );
-
-            const normalizedX = position.x;
-
-            const normalizedY = position.y;
-
-            // Draw hand
+            // Draw the hand
             drawHandLandmarks(landmarks);
 
-            // Find key
-            const detectedKey = getPianoKeyFromX(
-                normalizedX
-            );
+            // Check every finger
+            fingers.forEach(finger => {
 
-            // Make key detection stable
-            const finalKey = getStableKey(
-                detectedKey,
-                normalizedX
-            );
+                const folded = isFingerFolded(
+                    landmarks,
+                    finger
+                );
 
-            // Play note
-            playDetectedKey(finalKey);
+                if (folded) {
+
+                    foldedFingers.push(finger.name);
+
+    
+                    if (musicPaused) {
+                         stopFingerTone(finger.name);
+                         return;
+                    }
+                    // Fingertip position
+                    const fingertip = landmarks[finger.tip];
+                    // Mirror correction
+                    const normalizedX = 1 - fingertip.x;
+
+                    // Find the piano key under this finger
+                    const key = getPianoKeyFromCameraX(
+                        normalizedX
+                    );
+
+                    if (key) {
+
+                        const frequency = Number(
+                            key.dataset.frequency
+                        );
+
+                        // Play only while folded
+                        playFingerTone(
+                            finger.name,
+                            frequency
+                        );
+
+                        activeKeys.push(key);
+
+                    } else {
+
+                        // Finger folded outside keyboard
+                        stopFingerTone(finger.name);
+                    }
+
+                } else {
+
+                    // Finger unfolded: stop its sound
+                    stopFingerTone(finger.name);
+                }
+            });
+
+            // Highlight keys currently being played
+            pianoKeys.forEach(key => {
+                key.classList.remove("active");
+            });
+
+            activeKeys.forEach(key => {
+                key.classList.add("active");
+            });
 
             if (trackingHud) {
 
                 trackingHud.textContent =
-                    `X: ${normalizedX.toFixed(2)} | ` +
-                    `Y: ${normalizedY.toFixed(2)}`;
+                    foldedFingers.length > 0
+                        ? "FOLDED: " + foldedFingers.join(", ")
+                        : "FOLD A FINGER TO PLAY";
             }
 
             if (cameraMessage) {
+
                 cameraMessage.textContent =
-                    "Hand detected — move your index finger";
+                    foldedFingers.length > 0
+                        ? "Playing with folded fingers"
+                        : "Fold any finger to play a note";
             }
 
         } else {
@@ -714,15 +974,8 @@ function trackHand() {
             // No hand detected
             drawHandLandmarks(null);
 
-            // Reset tracking values
-            smoothedX = null;
-            smoothedY = null;
-
-            stableKey = null;
-            candidateKey = null;
-            candidateFrames = 0;
-
-            playDetectedKey(null);
+            // Stop all finger sounds
+            fingersStopAll();
 
             if (trackingHud) {
                 trackingHud.textContent = "No hand detected";
@@ -730,7 +983,7 @@ function trackHand() {
 
             if (cameraMessage) {
                 cameraMessage.textContent =
-                    "Show your hand to the camera";
+                    "Show one hand to the camera";
             }
         }
     }
@@ -739,13 +992,29 @@ function trackHand() {
 }
 
 
+// Stop every finger voice
+function fingersStopAll() {
+
+    fingerVoices.forEach((voice, fingerName) => {
+        stopFingerTone(fingerName);
+    });
+
+    pianoKeys.forEach(key => {
+        key.classList.remove("active");
+    });
+}
+
 // ======================================================
 // 18. START CAMERA
 // ======================================================
 
 async function startCamera() {
+
     try {
-        if (cameraRunning) return;
+
+        if (cameraRunning) {
+            return;
+        }
 
         if (cameraStatus) {
             cameraStatus.textContent = "Starting camera...";
@@ -790,6 +1059,7 @@ async function startCamera() {
         trackHand();
 
     } catch (error) {
+
         console.error("Camera error:", error);
 
         if (cameraStatus) {
@@ -843,6 +1113,12 @@ function stopCamera() {
 
     lastDetectedKey = null;
 
+    musicPaused = false;
+
+    if (pauseMusicButton) {
+        pauseMusicButton.textContent = "Pause Music";
+    }
+
     stopNote();
 
     highlightPianoKey(null);
@@ -874,8 +1150,47 @@ if (startCameraButton) {
     );
 }
 
+if (pauseMusicButton) {
+
+    pauseMusicButton.addEventListener("click", () => {
+
+        musicPaused = !musicPaused;
+
+        pauseMusicButton.textContent =
+            musicPaused ? "Resume Music" : "Pause Music";
+
+        if (musicPaused) {
+
+            stableKey = null;
+            candidateKey = null;
+            candidateFrames = 0;
+
+            fingersStopAll();
+
+            stopNote();
+
+            highlightPianoKey(null);
+
+            lastDetectedKey = null;
+
+            if (message) {
+                message.textContent = "Music paused";
+            }
+
+        } else if (message) {
+
+            message.textContent =
+                "Music resumed — move your finger over a key";
+        }
+    });
+}
+
 if (stopCameraButton) {
-    stopCameraButton.addEventListener("click", stopCamera);
+
+    stopCameraButton.addEventListener(
+        "click",
+        stopCamera
+    );
 }
 
 

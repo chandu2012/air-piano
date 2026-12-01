@@ -1077,3 +1077,342 @@ body {
 
     z-index: 3;
 }
+
+/* ============================= */
+/* AR PIANO OVERLAY */
+/* ============================= */
+
+.camera-preview {
+    position: relative;
+}
+
+.keyboard-section {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 18px;
+    z-index: 5;
+
+    padding: 12px;
+    border-radius: 16px;
+
+    background: rgba(15, 15, 35, 0.48);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+
+    border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.keyboard-heading {
+    color: rgba(255, 255, 255, 0.85);
+    margin-bottom: 8px;
+}
+
+.keyboard-hint {
+    color: rgba(255, 255, 255, 0.65);
+}
+
+.keyboard {
+    position: relative;
+    display: flex;
+    gap: 0;
+    height: 115px;
+}
+
+.piano-key {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    z-index: 1;
+
+    border-radius: 0 0 6px 6px;
+    border: 1px solid rgba(20, 20, 35, 0.3);
+
+    background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.95),
+        rgba(215, 215, 230, 0.9)
+    );
+}
+
+.piano-key.active {
+    background: linear-gradient(
+        180deg,
+        rgba(180, 150, 255, 0.95),
+        rgba(120, 90, 220, 0.95)
+    );
+}
+
+/* Black keys */
+
+.black-key {
+    position: absolute;
+    flex: none;
+
+    top: 0;
+    width: 7%;
+    height: 62%;
+
+    z-index: 3;
+
+    background: linear-gradient(
+        180deg,
+        rgba(40, 40, 55, 0.98),
+        rgba(5, 5, 15, 0.98)
+    );
+
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 0 0 5px 5px;
+
+    color: white;
+}
+
+/* Position black keys between white keys */
+
+.black-key[data-note="C#"] {
+    left: calc(14.2857% - 3.5%);
+}
+
+.black-key[data-note="D#"] {
+    left: calc(28.5714% - 3.5%);
+}
+
+.black-key[data-note="F#"] {
+    left: calc(57.1428% - 3.5%);
+}
+
+.black-key[data-note="G#"] {
+    left: calc(71.4285% - 3.5%);
+}
+
+.black-key[data-note="A#"] {
+    left: calc(85.7142% - 3.5%);
+}
+
+.black-key .key-note {
+    color: white;
+    font-size: 10px;
+}
+
+@media (max-width: 600px) {
+    .keyboard-section {
+        left: 8px;
+        right: 8px;
+        bottom: 8px;
+        padding: 8px;
+    }
+
+    .keyboard {
+        height: 85px;
+    }
+
+    .keyboard-heading {
+        font-size: 10px;
+    }
+
+    .keyboard-hint {
+        font-size: 9px;
+    }
+}
+
+/* Air Piano - keyboard inside camera preview */
+
+.camera-preview {
+    position: relative;
+}
+
+.keyboard-section {
+    position: absolute;
+    left: 5%;
+    right: 5%;
+    bottom: 12px;
+
+    z-index: 10;
+
+    margin: 0;
+    padding: 10px;
+
+    background: rgba(8, 9, 20, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+
+    backdrop-filter: blur(5px);
+}
+
+.keyboard-heading {
+    margin-bottom: 6px;
+    font-size: 9px;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.keyboard-hint {
+    font-size: 8px;
+}
+
+.keyboard {
+    position: relative;
+    display: flex;
+
+    height: 100px;
+    gap: 0;
+}
+
+.piano-key {
+    flex: 1;
+    min-width: 0;
+
+    position: relative;
+
+    border: 1px solid rgba(30, 30, 45, 0.6);
+    border-radius: 0 0 5px 5px;
+
+    background: rgba(255, 255, 255, 0.88);
+
+    cursor: pointer;
+}
+
+.piano-key:hover {
+    transform: none;
+}
+
+.piano-key.active {
+    background: #c084fc;
+    box-shadow: 0 0 15px rgba(192, 132, 252, 0.8);
+}
+
+.key-note {
+    bottom: 20px;
+    font-size: 13px;
+}
+
+.key-number {
+    bottom: 6px;
+    font-size: 7px;
+}
+
+/* Keep the keyboard inside the camera on smaller screens */
+@media (max-width: 700px) {
+    .keyboard-section {
+        left: 3%;
+        right: 3%;
+        bottom: 6px;
+        padding: 6px;
+    }
+
+    .keyboard {
+        height: 75px;
+    }
+
+    .key-note {
+        font-size: 11px;
+        bottom: 15px;
+    }
+
+    .key-number {
+        font-size: 6px;
+        bottom: 4px;
+    }
+}
+/* Final keyboard layout fix */
+
+.camera-preview {
+    position: relative;
+}
+
+.keyboard-section {
+    position: absolute;
+    left: 5%;
+    right: 5%;
+    bottom: 12px;
+    z-index: 10;
+    margin: 0;
+    padding: 10px;
+}
+
+.keyboard {
+    position: relative;
+    display: flex;
+    gap: 0;
+    height: 100px;
+}
+
+.keyboard .piano-key:not(.black-key) {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    z-index: 1;
+}
+
+.keyboard .black-key {
+    position: absolute;
+    top: 0;
+    width: 7%;
+    height: 62%;
+    flex: none;
+    z-index: 5;
+    background: #11111e;
+    color: white;
+}
+
+/* Black keys positioned between white keys */
+.keyboard .black-key[data-note="C#"] {
+    left: 10.8%;
+}
+
+.keyboard .black-key[data-note="D#"] {
+    left: 25.1%;
+}
+
+.keyboard .black-key[data-note="F#"] {
+    left: 53.7%;
+}
+
+.keyboard .black-key[data-note="G#"] {
+    left: 68%;
+}
+
+.keyboard .black-key[data-note="A#"] {
+    left: 82.3%;
+}
+
+.keyboard .black-key .key-note {
+    color: white;
+    font-size: 10px;
+}
+/* Make Air Piano keys transparent */
+
+.keyboard-section .piano-key:not(.black-key) {
+    background: rgba(255, 255, 255, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+/* Transparent black keys */
+
+.keyboard-section .black-key {
+    background: linear-gradient(
+        180deg,
+        rgba(40, 40, 55, 0.75),
+        rgba(5, 5, 15, 0.75)
+    );
+}
+
+/* Transparent active keys */
+
+.keyboard-section .piano-key.active {
+    background: rgba(192, 132, 252, 0.65);
+    box-shadow: 0 0 15px rgba(192, 132, 252, 0.5);
+}
+/* Extra transparent piano keys */
+
+.keyboard-section .piano-key:not(.black-key) {
+    background: rgba(255, 255, 255, 0.18) !important;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.keyboard-section .black-key {
+    background: rgba(0, 0, 0, 0.35) !important;
+}
+
+.keyboard-section .piano-key.active {
+    background: rgba(192, 132, 252, 0.45) !important;
+}
