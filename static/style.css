@@ -1499,9 +1499,10 @@ body {
 .camera-guide {
     position: absolute;
     top: 15px;
-    left: 15px;
-    right: auto;
-    max-width: 300px;
+    right: 15px;
+    left: auto;
+    bottom: auto;
+    max-width: 280px;
     display: block;
     z-index: 10;
     background: rgba(0, 0, 0, 0.75);
