@@ -1203,3 +1203,23 @@ if (message) {
 }
 
 console.log("Air Piano JavaScript loaded successfully");
+
+// How to Play Popup
+const howToPlayButton = document.getElementById("howToPlay");
+const howToPlayModal = document.getElementById("howToPlayModal");
+const closeHowToPlayButton = document.getElementById("closeHowToPlay");
+
+howToPlayButton.addEventListener("click", () => {
+    howToPlayModal.classList.remove("hidden");
+});
+
+closeHowToPlayButton.addEventListener("click", () => {
+    howToPlayModal.classList.add("hidden");
+});
+
+// Close popup when clicking outside
+howToPlayModal.addEventListener("click", (event) => {
+    if (event.target === howToPlayModal) {
+        howToPlayModal.classList.add("hidden");
+    }
+});

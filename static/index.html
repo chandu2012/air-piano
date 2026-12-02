@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Air Piano | Play Beyond Touch</title>
-<
+
     <link rel="stylesheet" href="./style.css">
 </head>
 
@@ -178,6 +178,7 @@
 
 
     <div class="camera-controls">
+        <button id="howToPlay">How to Play</button>
 
         <button class="camera-button" id="startCamera">
             <span>◉</span>
@@ -337,6 +338,24 @@
 
 
     <script type="module" src="./script.js"></script>
+    
+    <div id="howToPlayModal" class="how-to-modal hidden">
+    <div class="how-to-content">
+        <button id="closeHowToPlay" class="close-modal">&times;</button>
+
+        <h2>🎹 How to Play Air Piano</h2>
+
+        <ol>
+            <li>Click <strong>Start Camera</strong> and allow camera access.</li>
+            <li>Position your hand in front of the camera.</li>
+            <li>Keep your hand clearly visible inside the camera frame.</li>
+            <li>Fold your fingers one at a time to play different notes.</li>
+            <li>You can also click the piano keys to play manually.</li>
+        </ol>
+
+        <p>Enjoy playing music without touching a real piano!</p>
+    </div>
+</div>
 
 </body>
 

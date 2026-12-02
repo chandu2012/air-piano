@@ -1416,3 +1416,57 @@ body {
 .keyboard-section .piano-key.active {
     background: rgba(192, 132, 252, 0.45) !important;
 }
+
+/* How to Play Popup */
+.how-to-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    padding: 20px;
+}
+
+.how-to-modal.hidden {
+    display: none;
+}
+
+.how-to-content {
+    background: #ffffff;
+    color: #222222;
+    padding: 30px;
+    border-radius: 15px;
+    max-width: 450px;
+    width: 100%;
+    position: relative;
+    box-shadow: 0 0 25px rgba(0, 0, 0, 0.3);
+}
+
+.how-to-content h2 {
+    margin-top: 0;
+    text-align: center;
+}
+
+.how-to-content li {
+    margin-bottom: 12px;
+    line-height: 1.5;
+}
+
+.how-to-content p {
+    text-align: center;
+    font-weight: bold;
+    margin-bottom: 0;
+}
+
+.close-modal {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    border: none;
+    background: none;
+    font-size: 28px;
+    cursor: pointer;
+    color: #333333;
+}
