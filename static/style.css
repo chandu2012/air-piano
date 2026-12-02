@@ -830,7 +830,13 @@ body {
 
     display: block;
 }
-
+.camera-preview canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+}
 
 /* Camera overlay */
 
@@ -1492,15 +1498,18 @@ body {
 /* Camera Positioning Guide */
 .camera-guide {
     position: absolute;
-    bottom: 15px;
+    top: 15px;
     left: 15px;
-    right: 15px;
+    right: auto;
+    max-width: 300px;
+    display: block;
+    z-index: 10;
     background: rgba(0, 0, 0, 0.75);
     color: white;
     padding: 15px;
     border-radius: 12px;
     text-align: left;
-    z-index: 10;
+    pointer-events: none;
 }
 
 .camera-guide h3 {

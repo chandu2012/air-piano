@@ -1,5 +1,5 @@
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 
 from key_detection import detect_key
 from fastapi import FastAPI
@@ -13,9 +13,10 @@ app.mount(
     name="static"
 )
 
+
 @app.get("/")
 def home():
-    return FileResponse("static/index.html")
+    return RedirectResponse(url="/static/index.html")
 
 piano_keys = [
     {
